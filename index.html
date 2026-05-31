@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Gestion de stock</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+
+
+
+
+  <!-- ======= BARRE EN HAUT ======= -->
+  <header id="header">
+    <span>📦 StockMaster</span>
+
+    <!-- Affiché après connexion (caché au départ) -->
+    <div id="info-user" class="cache">
+      <span id="nom-user"></span>
+      <span id="role-user"></span>
+      <button onclick="deconnexion()">Déconnexion</button>
+    </div>
+  </header>
+
+
+
+
+
+
+
+
+
+
+
+
+  <!-- ======= ÉCRAN DE CONNEXION ======= -->
+  <!-- Visible au départ, caché après connexion -->
+  <main id="vue-login">
+
+    <div class="carte">
+      <h1>Connexion</h1>
+
+      <!-- Choix du rôle : fournisseur ou client -->
+      <div id="choix-role">
+        <button class="role-actif" onclick="choisirRole('fournisseur', this)">Fournisseur</button>
+        <button onclick="choisirRole('client', this)">Client</button>
+      </div>
+
+      <!-- Formulaire email + mot de passe -->
+      <form id="form-login" onsubmit="soumettreLogin(event)">
+        <label>Email <input type="email" id="email" required placeholder="ex: fournisseur@demo.local" /></label>
+        <label>Mot de passe <input type="password" id="mdp" required placeholder="ex: demo1234" /></label>
+        <button type="submit">Se connecter</button>
+      </form>
+
+      <!-- Message d'erreur (caché par défaut) -->
+      <p id="msg-erreur" class="erreur cache"></p>
+
+      <!-- Comptes de démonstration pour tester -->
+      <p class="muted">
+        Comptes démo :<br/>
+        <code>fournisseur@demo.local / demo1234</code><br/>
+        <code>client@demo.local / demo1234</code>
+      </p>
+    </div>
+
+  </main>
+
+
+
+
+
+
+
+
+
+
+  <!-- ======= ÉCRAN PRINCIPAL (après connexion) ======= -->
+  <!-- Caché au départ -->
+  <main id="vue-app" class="cache">
+
+    <!-- Navigation entre les pages -->
+    <nav id="nav">
+      <button onclick="allerPage('dashboard')">Tableau de bord</button>
+      <!-- Visible seulement pour le fournisseur -->
+      <button id="btn-nav-produits" onclick="allerPage('produits')" class="cache">Produits</button>
+      <!-- Visible seulement pour le client -->
+      <button id="btn-nav-commandes" onclick="allerPage('commandes')" class="cache">Commandes</button>
+    </nav>
+
+
+    <!-- PAGE : Tableau de bord (commun aux deux rôles) -->
+    <section id="page-dashboard" class="page">
+      <h2>Tableau de bord</h2>
+
+      <!-- 3 chiffres clés -->
+      <div class="grille-3">
+        <div class="carte">Produits : <strong id="stat-produits">0</strong></div>
+        <div class="carte">Stock total : <strong id="stat-stock">0</strong></div>
+        <div class="carte">Ruptures : <strong id="stat-ruptures">0</strong></div>
+      </div>
+
+      <!-- Tableau des 5 derniers produits -->
+      <h3>Derniers produits</h3>
+      <table>
+        <thead><tr><th>Nom</th><th>Référence</th><th>Prix vente</th><th>Stock</th></tr></thead>
+        <tbody id="tbody-dashboard"></tbody>
+      </table>
+    </section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <!-- PAGE : Produits (fournisseur seulement) -->
+    <section id="page-produits" class="page cache">
+      <h2>Produits</h2>
+
+      <div class="grille-2">
+        <!-- Colonne gauche : liste des produits existants -->
+        <div>
+          <h3>Catalogue</h3>
+          <table>
+            <thead><tr><th>Nom</th><th>Réf</th><th>Prix achat</th><th>Prix vente</th><th>Stock</th><th>Actions</th></tr></thead>
+            <tbody id="tbody-produits"></tbody>
+          </table>
+        </div>
+
+        <!-- Colonne droite : formulaire pour créer un produit -->
+        <div>
+          <h3>Créer un produit</h3>
+          <form id="form-produit" onsubmit="creerProduit(event)">
+            <label>Nom <input type="text" id="p-nom" required /></label>
+            <label>Référence <input type="text" id="p-ref" required /></label>
+            <label>Prix achat (€) <input type="number" id="p-pa" min="0" step="0.01" value="0" /></label>
+            <label>Prix vente (€) <input type="number" id="p-pv" min="0" step="0.01" value="0" /></label>
+            <label>Stock initial <input type="number" id="p-stock" min="0" value="0" /></label>
+            <button type="submit">Ajouter</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+
+
+
+
+
+
+
+
+
+
+    <!-- PAGE : Commandes (client seulement) -->
+    <section id="page-commandes" class="page cache">
+      <h2>Passer une commande</h2>
+
+      <div class="grille-2">
+        <!-- Colonne gauche : catalogue disponible -->
+        <div>
+          <h3>Produits disponibles</h3>
+          <table>
+            <thead><tr><th>Nom</th><th>Prix</th><th>Stock</th><th>Qté</th><th></th></tr></thead>
+            <tbody id="tbody-catalogue"></tbody>
+          </table>
+        </div>
+
+        <!-- Colonne droite : panier -->
+        <div>
+          <h3>Panier</h3>
+          <table>
+            <thead><tr><th>Produit</th><th>Qté</th><th>Prix</th><th>Total</th><th></th></tr></thead>
+            <tbody id="tbody-panier"></tbody>
+          </table>
+          <p>Total : <strong id="total-panier">0 €</strong></p>
+          <p id="msg-panier" class="muted">Ton panier est vide.</p>
+          <button id="btn-valider" onclick="validerCommande()" disabled>Valider la commande</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+
+
+
+  
+  <!--
+    type="module" → active les imports ES6 (import/export)
+    Les fonctions window.xxx sont exposées dans js/app.js
+  -->
+  <script type="module" src="js/app.js"></script>
+
+</body>
+</html>
